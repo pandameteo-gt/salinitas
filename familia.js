@@ -1,6 +1,6 @@
-// Ubicación compartida entre la familia. Los mensajes viajan cifrados (AES-GCM) por dos relevos
+// Ubicación compartida entre la familia. Los mensajes viajan cifrados (AES-GCM) por tres relevos
 // públicos MQTT; la clave solo está en el link familiar, después del #, y nunca se envía a un servidor.
-const RELEVOS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const RELEVOS=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 export const EMOJIS=['🐼','🦊','🐢','🐬','🦜','🐙','🦀','🐠','🦁','🐶','🐱','🦄','🌺','🌞','⭐','🚀','⚽','🎸','👑','😎'];
 const te=new TextEncoder,td=new TextDecoder;
 export const azar=n=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');

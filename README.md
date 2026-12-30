@@ -76,7 +76,7 @@ La posición es aproximada, no sale del teléfono y se puede marcar siempre a ma
 En **Familia → Crear link familiar** se genera un link privado con `#familia=…`. Quien lo abra pone su nombre y un emoji, y decide si comparte su ubicación.
 
 - **No publiques ese link** ni lo pongas en el repositorio. Quien lo tenga puede ver a los que comparten. Si se filtra, todos salen del grupo y se crea otro.
-- No hay cuentas ni base de datos. Los mensajes viajan cifrados por dos servicios MQTT públicos y gratuitos (EMQX y HiveMQ), que no garantizan disponibilidad. No sirve para emergencias.
+- No hay cuentas ni base de datos. Los mensajes viajan cifrados por tres servicios MQTT públicos y gratuitos (Eclipse, EMQX y HiveMQ), que no garantizan disponibilidad. No sirve para emergencias.
 - Se comparte solo con la guía abierta en pantalla y con internet. Se apaga a las 4 a.m.
 
 ## Rutas
