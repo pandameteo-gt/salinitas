@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Salinitas Explorer</title>
+<meta name="description" content="Guía personal independiente con mapa, agenda y rutas para recorrer el complejo. Sin afiliación con Decameron.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b7fb8">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icono-192.png">
+<link rel="preload" href="./figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./estilos.css">
+</head>
+<body>
+<div id="carga" aria-hidden="true">
+  <svg viewBox="0 0 240 200" width="240" height="200">
+    <circle class="sol" cx="120" cy="104" r="42"/>
+    <g class="palma"><path d="M170 160C168 126 172 102 182 82" fill="none" stroke="#8b5c3b" stroke-width="7" stroke-linecap="round"/><path fill="#2f9a63" d="M182 82c-12-14-28-15-40-5 14-2 28 0 40 5zM182 82c-4-18-17-27-32-26 14 5 24 14 32 26zM182 82c4-17 16-25 31-23-13 5-23 12-31 23zM182 82c14-10 28-9 38 2-13-3-26-4-38-2zM182 82c12 2 22 12 23 26-6-11-13-20-23-26z"/></g>
+    <path class="ola o1" fill="#5fd3d3" d="M-60 152q15-12 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0V200H-60z"/>
+    <path class="ola o2" fill="#0b7fb8" d="M-60 168q15-12 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0V200H-60z"/>
+  </svg>
+  <strong>Salinitas Explorer</strong>
+</div>
+
+<main id="mapa" aria-label="Mapa del complejo">
+  <div id="lienzo"><img id="fondo" alt="" draggable="false" width="3335" height="3750"></div>
+  <svg id="capa" aria-hidden="true"><g id="capag"></g></svg>
+  <div id="pines"></div>
+</main>
+
+<header id="barra">
+  <button id="btnBuscar" data-a="buscar" type="button"><span data-i="buscar"></span><span>Buscar piscina, comida, 45…</span></button>
+  <div id="rapidos" role="toolbar" aria-label="Accesos rápidos"></div>
+</header>
+<div id="avisoModo" hidden></div>
+
+<div id="flot">
+  <button type="button" data-a="acercar" aria-label="Acercar"><span data-i="mas"></span></button>
+  <button type="button" data-a="alejar" aria-label="Alejar"><span data-i="menos"></span></button>
+  <button type="button" data-a="dondeEstoy" class="yo" aria-label="Dónde estoy"><span data-i="yo"></span></button>
+  <button type="button" data-a="miHabitacion" class="casa" aria-label="Volver a mi habitación"><span data-i="casa"></span></button>
+</div>
+<button id="ahora" type="button" data-a="queHacer"></button>
+
+<section id="vista" hidden aria-live="off"></section>
+<section id="buscador" hidden aria-label="Buscador"></section>
+<section id="hoja" hidden role="dialog" aria-label="Detalle"><button id="asa" type="button" data-a="cerrarHoja" aria-label="Cerrar"><i></i></button><div id="hojaC"></div></section>
+
+<nav id="nav" aria-label="Secciones"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Esta guía necesita JavaScript para mostrar el mapa.</noscript>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
