@@ -23,11 +23,11 @@ async function iniciar(){
   porId=Object.fromEntries(D.lugares.map(l=>[l.id,l]));ix=indice(D.lugares);red=new Red(S,ls.get('senderos'));
   mapa=new Mapa($('#mapa'),{pin:tocarPin,toque:tocarMapa,larga});
   if(new URLSearchParams(location.search).has('pruebas'))window.__t={gps,get fam(){return fam},mapa,red,est,fijarAhora,refrescar};
-  const cod=leerLink();const y0=ls.get('yo');if(y0&&Date.now()-y0.t<36e5)est.yo=y0;nav();rapidos();padBase();pines();
+  const cod=leerLink(),evl=leerEvento();const y0=ls.get('yo');if(y0&&Date.now()-y0.t<36e5)est.yo=y0;nav();rapidos();padBase();pines();
   const h=E.hab();h?mapa.centrar(h.x,h.y,Math.max(mapa.sMin,.95)):mapa.todo(0);
   reloj();setInterval(reloj,1000);if(ls.get('gpsOn')&&gps.ajuste(ptsGps()))seguir(false);
   await Promise.race([Promise.all([$('#fondo').decode?.().catch(()=>{}),document.fonts?.ready]),new Promise(r=>setTimeout(r,2500))]);
-  setTimeout(()=>{$('#carga').classList.add('fuera');setTimeout(()=>$('#carga').remove(),500);if(cod){ls.set('visto',1);verFamilia()}else if(!h&&!ls.get('visto'))bienvenida()},650);
+  setTimeout(()=>{$('#carga').classList.add('fuera');setTimeout(()=>$('#carga').remove(),500);if(evl){ls.set('visto',1);verInvitacion(evl)}else if(cod){ls.set('visto',1);verFamilia()}else if(!h&&!ls.get('visto'))bienvenida()},650);
   if(E.fam())conectar();
   if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
@@ -35,7 +35,7 @@ iniciar().catch(e=>{console.error(e);$('#carga').innerHTML='<strong>No se pudo a
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;if(est.vista==='ajustes')verVista()});
 addEventListener('online',()=>{actualizar(false);fam?.ya()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){fam?.ya();avisarPos(true)}});
-addEventListener('hashchange',()=>{if(leerLink()){conectar();verFamilia()}});
+addEventListener('hashchange',()=>{const v=leerEvento();if(v)return verInvitacion(v);if(leerLink()){conectar();verFamilia()}});
 async function actualizar(avisar){
   try{
     const[a,b,c,g]=await Promise.all([json('./eventos.json'),json('./lugares.json'),json('./senderos.json'),json('./gps.json').catch(()=>GB)]);GB=g;
@@ -57,7 +57,7 @@ const todos=()=>{
   return[...EV.servicios.map(s=>({...s,servicio:true})),...EV.eventos.filter(e=>!ids.has(e.id)),...mios.map(e=>({...e,mio:true}))];
 };
 const sedes=e=>(e.lugares||(e.lugar?[e.lugar]:[])).filter(i=>porId[i]);
-const sede=e=>{const s=sedes(e);return s.length?s.map(i=>porId[i].nombre).join(', '):e.lugarTexto||'Lugar por confirmar'};
+const sede=e=>{const s=sedes(e);return s.length?s.map(i=>porId[i].nombre).join(e.servicio?', ':' o '):e.lugarTexto||'Lugar por confirmar'};
 const rango=e=>hora(e.inicio)+(e.fin?` – ${hora(e.fin)}`:'');
 
 // ---------- mapa y marcadores
@@ -136,12 +136,12 @@ let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on
 
 // ---------- ficha de lugar
 const filaEv=(e,o={})=>`<article class="ev${o.vivo?' vivo':''}"><div class="h"><b>${hora(e.i??aMin(e.inicio))}</b>${e.fin?`<small>a ${hora(e.fin)}</small>`:''}</div><div class="c"><h4>${esc(e.titulo)}</h4><p>${esc(sede(e))}</p>
-${o.extra?`<p class="mar">${o.extra}</p>`:''}<div class="et">${(e.categorias||[]).map(c=>CATS[c]?`<i>${CATS[c]}</i>`:'').join('')}${e.reserva?'<i class="res">Con reserva</i>':''}${e.mio?'<i class="mio">Agregado por ti</i>':''}</div>${e.nota?`<p class="nota">${esc(e.nota)}</p>`:''}</div>
-<div class="b">${sedes(e).length?`<button type="button" class="red" data-a="ubicar" data-id="${esc(sedes(e).join())}" aria-label="Ver ${esc(e.titulo)} en el mapa">${ico('ubicar')}</button>`:''}${e.mio&&!o.fijo?`<button type="button" class="red sua" data-a="editarEv" data-id="${esc(e.id)}" aria-label="Editar ${esc(e.titulo)}">${ico('editar')}</button>`:''}</div></article>`;
+${o.extra?`<p class="mar">${o.extra}</p>`:''}<div class="et">${(e.categorias||[]).map(c=>CATS[c]?`<i>${CATS[c]}</i>`:'').join('')}${e.reserva?'<i class="res">Con reserva</i>':''}${e.privado?'<i class="mio">Privado</i>':e.mio?'<i class="mio">Agregado por ti</i>':''}</div>${e.nota?`<p class="nota">${esc(e.nota)}</p>`:''}</div>
+<div class="b">${sedes(e).length?`<button type="button" class="red" data-a="ubicar" data-id="${esc(sedes(e).join())}" aria-label="Ver ${esc(e.titulo)} en el mapa">${ico('ubicar')}</button>`:''}${!e.servicio&&!o.fijo&&e.id?`<button type="button" class="red sua" data-a="compEv" data-id="${esc(e.id)}" aria-label="Compartir ${esc(e.titulo)}">${ico('compartir')}</button>`:''}${e.mio&&!o.fijo?`<button type="button" class="red sua" data-a="editarEv" data-id="${esc(e.id)}" aria-label="Editar ${esc(e.titulo)}">${ico('editar')}</button>`:''}</div></article>`;
 function verLugar(id,o={}){
   const l=porId[id];if(!l)return;if(est.vista!=='mapa')ir('mapa',true);cerrarBuscar();
   if(est.ruta){est.ruta=null;document.body.classList.remove('enruta')}
-  est.formHab=null;est.edifSel=o.edificio||null;est.lugar=id;const n=ahora(),T=todos().filter(e=>sedes(e).includes(id)),ser=T.filter(e=>e.servicio),ev=delDia(T.filter(e=>!e.servicio),n.fecha),fav=E.favs().includes(id),ed=o.edificio&&edif(o.edificio),bl=D.bloques.find(b=>b.ref===id);
+  est.formHab=null;est.edifSel=o.edificio||null;est.lugar=id;const n=ahora(),T=todos().filter(e=>sedes(e).includes(id)),ser=T.filter(e=>e.servicio),ev=[...delDia(T.filter(e=>!e.servicio),n.fecha),...madrugada(T,n.fecha)],fav=E.favs().includes(id),ed=o.edificio&&edif(o.edificio),bl=D.bloques.find(b=>b.ref===id);
   const h=E.hab();
   hoja(`<div class="cab c-${l.cat}"><span class="gi">${ico(l.icono)}</span><div><h2>${esc(l.nombre)}</h2><p class="sub">${CAT[l.cat]} <span class="ref">N.º ${esc(l.ref)} del mapa</span></p></div>
   <button type="button" class="fav${fav?' on':''}" data-a="fav" data-id="${id}" aria-pressed="${fav}" aria-label="Favorito">${ico('estrella')}</button></div>
@@ -150,6 +150,7 @@ function verLugar(id,o={}){
   ${bl&&h?.bloque!==id?`<button class="bt lin" data-a="configHab" data-ed="${o.edificio||''}">${ico('casa')}Me hospedo aquí</button>`:''}
   ${ser.length?`<h3>Horarios</h3><ul class="hor">${ser.map(e=>`<li><span>${esc(e.titulo)}${e.reserva?' <i class="res">Con reserva</i>':''}</span><b>${rango(e)}</b>${e.nota?`<small>${esc(e.nota)}</small>`:''}</li>`).join('')}</ul><p class="fte">Publicado por Decameron, consultado el ${fechaLarga(EV.actualizado)}. Puede cambiar: confirma en recepción.</p>`
    :COMIDA.concat('piscina','deporte','servicio','diversion','tienda').includes(l.cat)?'<p class="nota">El hotel no publica el horario de este lugar.</p>':''}
+  ${l.carta?`<details><summary>Ver la carta</summary>${l.carta.map(([t,p])=>`<p><b>${esc(t)}</b><br>${p.map(esc).join('<br>')}</p>`).join('')}<p class="fte">Tomada de la carta impresa. Puede contener nueces, salsas y otros alérgenos: consulta al personal.</p></details>`:''}
   <h3>Actividades de hoy aquí</h3>${ev.length?ev.map(e=>filaEv(e)).join(''):'<p class="nota">No hay actividades cargadas para hoy en este lugar.</p>'}`,{id:'lugar'});
   mapa.sel=id;dibujar();
   if(o.volar!==false)mapa.volar(ed?ed.x:l.x,ed?ed.y:l.y,Math.max(1.5,Math.min(2.4,mapa.s)));else mapa.agrupar(),mapa.pintar();
@@ -295,14 +296,29 @@ function mejorSede(e){ // la sede con el camino más claro y corto desde donde e
 }
 function queHacer(){
   if(est.vista!=='mapa')ir('mapa',true);if(est.ruta){est.ruta=null;document.body.classList.remove('enruta')}est.formHab=null;est.edifSel=null;mapa.sel=null;
-  const n=ahora(),T=todos(),ord=l=>[...l].sort((a,b)=>(a.servicio?1:0)-(b.servicio?1:0)),A=ord(enCurso(T,n)),P=proximos(T,n,8).filter(e=>e.f===n.fecha),hay=delDia(T,n.fecha).some(e=>!e.servicio);
-  const f=(e,t)=>{const s=mejorSede(e);return`<article class="op2"><div><h4>${esc(e.titulo)}</h4><p class="mar">${t}</p><p>${s?esc(porId[s].nombre):esc(e.lugarTexto||'Lugar por confirmar')}${e.reserva?' <i class="res">Con reserva</i>':''}</p></div>${s?`<button class="bt pri" data-a="como" data-id="${s}">${ico('ruta')}Llévame</button>`:''}</article>`};
+  const n=ahora(),T=todos(),ord=l=>[...l].sort((a,b)=>(a.servicio?1:0)-(b.servicio?1:0)),A=ord(enCurso(T,n)),P=proximos(T,n,24).filter(e=>e.f===n.fecha||!e.servicio&&e.f===sumaDias(n.fecha,1)&&e.i<300),hay=delDia(T,n.fecha).some(e=>!e.servicio);
+  const f=(e,t)=>{const V=!e.servicio&&sedes(e).length>1?sedes(e):null,s=mejorSede(e);if(V)return`<article class="op2 var"><div><h4>${esc(e.titulo)}</h4><p class="mar">${t}</p><p>${esc(sede(e))}</p>${e.nota?`<p>${esc(e.nota)}</p>`:''}</div><div class="dos">${V.map(i=>`<button class="bt pri" data-a="como" data-id="${i}">${ico('ruta')}${esc(CORTO[i]||porId[i].nombre)}</button>`).join('')}</div></article>`;return`<article class="op2"><div><h4>${esc(e.titulo)}</h4><p class="mar">${t}</p><p>${s?esc(porId[s].nombre):esc(e.lugarTexto||'Lugar por confirmar')}${e.reserva?' <i class="res">Con reserva</i>':''}</p></div>${s?`<button class="bt pri" data-a="como" data-id="${s}">${ico('ruta')}Llévame</button>`:''}</article>`};
   hoja(`<h2>¿A dónde vamos?</h2><div class="aqui"><span>${ico('yo')}</span><p>${est.yo?`<b>${esc(cercaDe(est.yo.x,est.yo.y))}</b><small>${est.yo.modo==='gps'?'Tu posición aproximada por GPS':'Lo marcaste tú'}</small>`:`<b>No sabemos dónde estás</b><small>${E.hab()?'Las rutas saldrán de tu habitación':'Marca tu lugar para trazar la ruta'}</small>`}</p><button class="mini" data-a="marcarYo">${est.yo?'Cambiar':'Marcar'}</button></div>
   ${A.length?`<h3>Ahora mismo</h3>${A.map(e=>f(e,e.queda!=null?`Hasta las ${hora(e.z)}`:`Empezó a las ${hora(e.i)}`)).join('')}`:''}
   ${P.length?`<h3>Más tarde hoy</h3>${P.map(e=>f(e,`A las ${hora(e.i)}, en ${falta(e.en)}`)).join('')}`:''}
   ${hay?'':`<p class="nota">Solo ves comidas y bares: todavía no se carga el programa de actividades de hoy.</p>`}<button class="bt lin" data-a="ir" data-v="agenda">${ico('agenda')}Ver la agenda completa</button>`,{id:'que'});
   dibujar();mapa.agrupar();mapa.pintar();
 }
+// ---------- compartir actividades
+const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const raiz=()=>location.origin+location.pathname;
+async function compartir(texto,url){
+  if(navigator.share){try{await navigator.share({title:'Salinitas Explorer',text:texto,url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(texto+'\n'+url);toast('Texto copiado: pégalo en WhatsApp')}catch{hoja(`<h2>Texto para compartir</h2><textarea rows="9" readonly>${esc(texto+'\n'+url)}</textarea>`,{clase:'alta'})}
+}
+function leerEvento(){ // #evento=... : actividad enviada por la familia; no pasa por ningún servidor
+  const c=/^#evento=([\w-]{10,4000})$/.exec(location.hash)?.[1];if(!c)return null;history.replaceState(history.state,'',location.pathname+location.search);
+  try{const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0)))),v=validar([j],D.lugares).bien;if(v.length)return v}catch{}
+  toast('Ese link de actividad está incompleto. Pide que te lo envíen otra vez.');return null;
+}
+function verInvitacion(v){est.imp=v;est.dia=v[0].fecha;if(est.vista!=='mapa')ir('mapa',true);
+  hoja(`<h2>Te invitaron a esta actividad</h2>${v.map(e=>filaEv(e,{fijo:1,extra:e.fecha?fechaLarga(e.fecha):'Todos los días'})).join('')}<div class="dos"><button class="bt pri" data-a="aceptarEv">${ico('ok')}Agregar a mi agenda</button><button class="bt" data-a="cerrarHoja">Ahora no</button></div><p class="fte">Se guarda solo en este teléfono.</p>`,{id:'inv'})}
+
 // ---------- familia
 let fam=null,ultPos=0,espera=0;
 const EMO=n=>`<span class="emo">${n}</span>`,hace=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'ahora':m<60?`hace ${m} min`:`hace ${Math.floor(m/60)} h`};
@@ -396,13 +412,14 @@ function reloj(){
   const k=$('#cuenta');if(k&&p){const s=Math.max(0,p.en*60-n.seg);k.textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')}
   if(n.min!==minPrev){marcarVivos();if(minPrev>=0&&['agenda','comida'].includes(est.vista)&&!vista.contains(document.activeElement))verVista();minPrev=n.min}
 }
+const madrugada=(T,f)=>delDia(T.filter(e=>!e.servicio),sumaDias(f,1)).filter(e=>e.i<300).map(e=>({...e,sig:true}));
 const chip=(a,k,v,t,on)=>`<button type="button" class="${on?'on':''}" data-a="${a}" data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
 function cinta(n){ // barra del día: mañana, tarde y noche con el sol en la hora actual
   const x=n.min/14.4,noche=n.min<330||n.min>1070;return`<div class="cinta" role="img" aria-label="Son las ${hora(n.min)}"><i class="ast${noche?' luna':''}" style="left:${Math.min(95,Math.max(3,x))}%"></i><span style="left:25%">6 a.m.</span><span style="left:50%">12 m.</span><span style="left:75%">6 p.m.</span></div>`;
 }
 function vAgenda(){
   const n=ahora(),f=est.dia&&est.dia>=n.fecha?est.dia:n.fecha,hoy=f===n.fecha,T=todos(),L=delDia(T,f),pasa=e=>(est.fMom==='todo'||momento(e.i)===est.fMom)&&(est.fCat==='todo'||(est.fCat==='reserva'?e.reserva:(e.categorias||[]).includes(est.fCat)));
-  const viv=hoy?enCurso(T,n).filter(pasa):[],px=proximos(T,n,1)[0],hayEv=L.some(e=>!e.servicio),X=L.filter(pasa),sec=[['manana','Mañana'],['tarde','Tarde'],['noche','Noche']].map(([k,t])=>[t,X.filter(e=>momento(e.i)===k)]).filter(s=>s[1].length);
+  const viv=hoy?enCurso(T,n).filter(pasa):[],px=proximos(T,n,1)[0],hayEv=L.some(e=>!e.servicio&&e.i>=300),X=L.filter(pasa),antes=e=>!e.servicio&&e.i<300,pn=e=>(est.fMom==='todo'||est.fMom==='noche')&&(est.fCat==='todo'||(est.fCat==='reserva'?e.reserva:(e.categorias||[]).includes(est.fCat))),sec=[['Madrugada',X.filter(antes)],...[['manana','Mañana'],['tarde','Tarde'],['noche','Noche']].map(([k,t])=>[t,X.filter(e=>!antes(e)&&momento(e.i)===k)]),['Después de medianoche',madrugada(T,f).filter(pn)]].filter(s=>s[1].length),av=EV.avisos?.[f];
   const vk=new Set(viv.map(e=>e.id+e.f));
   return`<header class="vh"><h1>¿Qué hacemos hoy?</h1><p>${fechaLarga(n.fecha)}, ${hora(n.min)}</p>${cinta(n)}</header><div class="vc">
   ${px?`<div class="sig"><div><small>Lo que sigue</small><b>${esc(px.titulo)}</b><p>${hora(px.i)}${px.f!==n.fecha?`, ${diaCorto(px.f)}`:''}<br>${esc(sede(px))}</p></div><time id="cuenta" aria-label="Cuenta regresiva">--:--:--</time></div>`:''}
@@ -410,9 +427,9 @@ function vAgenda(){
   <div class="chips" role="group" aria-label="Momento del día">${[['todo','Todo el día'],['manana','Mañana'],['tarde','Tarde'],['noche','Noche']].map(([k,t])=>chip('fMom','k',k,t,est.fMom===k)).join('')}</div>
   <div class="chips" role="group" aria-label="Tipo de actividad">${[['todo','Todo'],['show','Espectáculos'],['ninos','Niños'],['familia','Familia'],['deporte','Deportes'],['adultos','Adultos'],['comida','Comida'],['reserva','Con reserva']].map(([k,t])=>chip('fCat','k',k,t,est.fCat===k)).join('')}</div>
   ${viv.length?`<h3 class="sv">Ahora mismo</h3>${viv.map(e=>filaEv(e,{vivo:1,extra:e.queda!=null?`Termina en ${falta(e.queda)}`:`Empezó a las ${hora(e.i)}`})).join('')}`:''}
-  ${hayEv?'':`<div class="aviso">${ico('agenda')}<div><b>Falta el programa de actividades ${hoy?'de hoy':'de ese día'}</b><p>Decameron no publica en internet las horas de juegos ni espectáculos. Toma una foto del programa impreso del hotel, envíasela a Claude y pide el archivo para importar aquí. También puedes agregar cada actividad a mano.</p></div></div>`}
-  ${sec.map(([t,l])=>{const r=l.filter(e=>!vk.has(e.id+e.f));return r.length?`<h3>${t}</h3>${r.map(e=>{const z=hoy&&(e.z??e.i+30)<=n.min;return filaEv(e,{extra:hoy&&e.i>n.min?`Empieza en ${falta(e.i-n.min)}`:z?'Ya terminó':''}).replace('class="ev',`class="${z?'fue ':''}ev`)}).join('')}`:''}).join('')||(viv.length?'':'<div class="vacio"><b>Nada con ese filtro</b><p>Prueba con otro momento u otro tipo.</p></div>')}
-  <h3>Actualizar la agenda</h3><div class="pila"><button class="bt pri" data-a="nuevoEv">${ico('mas')}Agregar actividad</button><button class="bt" data-a="importar">${ico('importar')}Importar agenda</button><button class="bt" data-a="exportar">${ico('exportar')}Exportar agenda</button><button class="bt" data-a="copiarPed">${ico('copiar')}Copiar texto para enviar con la foto</button></div>
+  ${av?`<div class="aviso">${ico('agenda')}<div><b>Sobre este día</b><p>${esc(av)}</p></div></div>`:''}${hayEv?'':`<div class="aviso">${ico('agenda')}<div><b>Falta el programa de actividades ${hoy?'de hoy':'de ese día'}</b><p>Decameron no publica en internet las horas de juegos ni espectáculos. Toma una foto del programa impreso del hotel, envíasela a Claude y pide el archivo para importar aquí. También puedes agregar cada actividad a mano.</p></div></div>`}
+  ${sec.map(([t,l])=>{const r=l.filter(e=>!vk.has(e.id+e.f));return r.length?`<h3>${t}</h3>${r.map(e=>{const z=hoy&&!e.sig&&(e.z??e.i+30)<=n.min,en=e.i+(e.sig?1440:0)-n.min;return filaEv(e,{extra:hoy&&en>0?`Empieza en ${falta(en)}`:z?'Ya terminó':''}).replace('class="ev',`class="${z?'fue ':''}ev`)}).join('')}`:''}).join('')||(viv.length?'':'<div class="vacio"><b>Nada con ese filtro</b><p>Prueba con otro momento u otro tipo.</p></div>')}
+  <h3>Actualizar la agenda</h3><div class="pila"><button class="bt pri" data-a="nuevoEv">${ico('mas')}Agregar actividad</button><button class="bt" data-a="importar">${ico('importar')}Importar agenda</button><button class="bt" data-a="exportar">${ico('exportar')}Exportar agenda</button><button class="bt" data-a="compDia">${ico('compartir')}Compartir las actividades del día</button><button class="bt" data-a="copiarPed">${ico('copiar')}Copiar texto para enviar con la foto</button></div>
   <p class="fte">Horarios de comida, bares y discoteca: Decameron, consultados el ${fechaLarga(EV.actualizado)}. Hora de El Salvador.</p></div>`;
 }
 function vComida(){
@@ -438,7 +455,7 @@ function vAj(){
   <h3>Apariencia</h3><div class="caja">${seg('tema',a.tema,[['auto','Automático'],['claro','Claro'],['oscuro','Oscuro']])}${sw('grande',a.grande,'Letra grande','Textos y botones más fáciles de leer')}</div>
   <h3>Mi ubicación</h3><div class="caja"><p>${gps.ajuste(ptsGps())?'<b>GPS listo.</b> El punto azul muestra tu posición aproximada.':`<b>GPS sin activar.</b> Marca dónde estás en ${ls.get('gps',[]).length?'un lugar más':'dos lugares alejados del hotel'} y acepta el permiso de ubicación.`}</p><button class="bt pri" data-a="marcarYo">${ico('yo')}Marcar dónde estoy</button>${ls.get('gps',[]).length>1?`<button class="bt" data-a="bajarGps">${ico('exportar')}Guardar GPS para la familia</button><p class="nota">Sube ese gps.json a GitHub y los demás no tendrán que marcar nada.</p>`:''}${est.yo||ls.get('gps')?'<button class="bt lin" data-a="borrarGps">Borrar mi ubicación</button>':''}</div>
   <h3>Rutas</h3><div class="caja">${sw('claros',a.claros,'Solo caminos claros','Si el plano deja dudas, muestra únicamente el destino')}<button class="bt" data-a="modoRed">${ico('ruta')}Corregir caminos en el mapa</button>${nc?`<button class="bt lin" data-a="borrarCorr">Borrar mis ${nc} correcciones</button>`:''}</div>
-  <h3>Aplicación</h3><div class="caja">${ins?'<p>La guía ya está instalada.</p>':instalar?`<button class="bt pri" data-a="instalar">${ico('descargar')}Instalar en este teléfono</button>`:'<p>Para instalarla en Android, abre el menú de Chrome y elige «Agregar a la pantalla principal».</p>'}<button class="bt" data-a="actualizar">${ico('importar')}Buscar datos nuevos</button></div>
+  <h3>Aplicación</h3><div class="caja">${ins?'<p>La guía ya está instalada.</p>':instalar?`<button class="bt pri" data-a="instalar">${ico('descargar')}Instalar en este teléfono</button>`:'<p>Para instalarla en Android, abre el menú de Chrome y elige «Agregar a la pantalla principal».</p>'}<button class="bt" data-a="compApp">${ico('compartir')}Compartir la guía</button><button class="bt" data-a="actualizar">${ico('importar')}Buscar datos nuevos</button></div>
   <h3>Copia de mis datos</h3><div class="caja"><p>Sirve para pasar favoritos, actividades, habitación y caminos corregidos a otro teléfono de la familia.</p><div class="dos"><button class="bt" data-a="copiaOut">${ico('exportar')}Guardar copia</button><button class="bt" data-a="copiaIn">${ico('importar')}Abrir copia</button></div><p class="nota">La copia incluye tu número de habitación. Compártela solo con tu familia y no la subas a GitHub.</p></div>
   <h3>Acerca de</h3><div class="caja"><p><b>Guía personal e independiente.</b> No está afiliada a Decameron ni la representa. El mapa es un dibujo propio que toma como referencia la distribución del plano del complejo.</p><p class="fte">En una emergencia, contacta a recepción.</p></div></div>`;
 }
@@ -450,12 +467,12 @@ function formEv(e={}){
   <label class="camp">Día<select name="cuando"><option value="uno">Un día</option><option value="diario" ${e.id&&!e.fecha?'selected':''}>Todos los días</option></select></label><label class="camp" id="cF">Fecha<input type="date" name="fecha" value="${esc(e.fecha||est.dia||ahora().fecha)}"></label>
   <div class="dos"><label class="camp">Empieza<input type="time" name="inicio" value="${esc(e.inicio)}"></label><label class="camp">Termina (opcional)<input type="time" name="fin" value="${esc(e.fin)}"></label></div>
   <label class="camp">Lugar<select name="lugar"><option value="">Por confirmar</option>${ops.map(l=>`<option value="${l.id}" ${e.lugar===l.id?'selected':''}>${esc(l.nombre)}</option>`).join('')}</select></label>
-  <fieldset><legend>Tipo</legend>${Object.entries(CATS).map(([k,t])=>`<label class="ck"><input type="checkbox" name="cat" value="${k}" ${(e.categorias||[]).includes(k)?'checked':''}>${t}</label>`).join('')}<label class="ck"><input type="checkbox" name="reserva" ${e.reserva?'checked':''}>Con reserva</label></fieldset>
+  <fieldset><legend>Tipo</legend>${Object.entries(CATS).map(([k,t])=>`<label class="ck"><input type="checkbox" name="cat" value="${k}" ${(e.categorias||[]).includes(k)?'checked':''}>${t}</label>`).join('')}<label class="ck"><input type="checkbox" name="reserva" ${e.reserva?'checked':''}>Con reserva</label></fieldset><label class="ck"><input type="checkbox" name="privado" ${!e.id||e.privado?'checked':''}>Privado: no incluir al exportar</label>
   <label class="camp">Nota<input name="nota" maxlength="300" value="${esc(e.nota)}"></label><p id="mal" class="nota mal" role="alert"></p>
   <div class="dos"><button class="bt pri" type="submit">${ico('ok')}Guardar</button>${e.id?`<button class="bt" type="button" data-a="borrarEv" data-id="${esc(e.id)}">${ico('borrar')}Eliminar</button>`:'<button class="bt" type="button" data-a="cerrarHoja">Cancelar</button>'}</div></form>`,{id:'ev',clase:'alta',sinFoco:true});
   const F=$('#fe'),cf=()=>{$('#cF').hidden=F.cuando.value==='diario'};F.cuando.onchange=cf;cf();
   F.addEventListener('submit',v=>{
-    v.preventDefault();const d=new FormData(F),{bien,mal}=validar([{id:e.id||'mio-'+Date.now(),titulo:d.get('titulo'),fecha:d.get('cuando')==='diario'?null:d.get('fecha')||'x',inicio:d.get('inicio'),fin:d.get('fin'),lugar:d.get('lugar')||null,lugarTexto:d.get('lugar')?'':e.lugarTexto,categorias:d.getAll('cat'),reserva:d.has('reserva'),nota:d.get('nota')}],D.lugares);
+    v.preventDefault();const d=new FormData(F),{bien,mal}=validar([{id:e.id||'mio-'+Date.now(),titulo:d.get('titulo'),fecha:d.get('cuando')==='diario'?null:d.get('fecha')||'x',inicio:d.get('inicio'),fin:d.get('fin'),lugar:d.get('lugar')||null,lugarTexto:d.get('lugar')?'':e.lugarTexto,categorias:d.getAll('cat'),reserva:d.has('reserva'),privado:d.has('privado'),lugares:d.get('lugar')?null:e.lugares,nota:d.get('nota')}],D.lugares);
     if(mal.length){$('#mal').textContent='Revisa: '+mal[0].p.join(', ')+'.';return}
     ls.set('eventos',[...E.mios().filter(x=>x.id!==bien[0].id),...bien]);if(bien[0].fecha)est.dia=bien[0].fecha;cerrarHoja();refrescar();toast('Actividad guardada');
   });
@@ -475,6 +492,12 @@ const PEDIDO=()=>`Te envío una foto del programa de actividades del hotel. Conv
 // ---------- acciones
 const ACC={
   acercar:()=>mapa.zoom(1.6),alejar:()=>mapa.zoom(1/1.6),cerrarHoja,buscar:()=>abrirBuscar(),cerrarBuscar,ir:d=>d.v==='mapa'&&est.vista==='mapa'?(cerrarHoja(),filtrar(null),mapa.todo()):ir(d.v),
+  compEv(d){const e=todos().find(e=>e.id===d.id&&!e.servicio);if(!e)return;const{id,titulo,fecha,dias,inicio,fin,lugar,lugares,lugarTexto,categorias,reserva,nota,privado}=e;
+    compartir(`${titulo}\n📅 ${fecha?fechaLarga(fecha):'Todos los días'}\n🕘 ${rango(e)}\n📍 ${sede(e)}${nota?`\n${nota}`:''}\n\nAbre el link y toca «Agregar a mi agenda»:`,raiz()+'#evento='+b64({id,titulo,fecha,dias,inicio,fin,lugar,lugares,lugarTexto,categorias,reserva,nota,privado}))},
+  compDia(){const n=ahora(),f=est.dia&&est.dia>=n.fecha?est.dia:n.fecha,L=[...delDia(todos(),f).filter(e=>e.i>=300),...madrugada(todos(),f)].filter(e=>!e.servicio&&!e.privado);
+    compartir(L.length?`🌴 Actividades del ${fechaLarga(f)}\n\n${L.map(e=>`${rango(e)}: ${e.titulo} (${sede(e)})`).join('\n')}\n\nMapa y rutas:`:'🌴 Mapa de Salinitas, con comidas, rutas y agenda:',raiz())},
+  compApp:()=>compartir('🌴 Mapa de Salinitas\n1. Escribe tu habitación.\n2. Busca arriba «piscina», «comida» o «baile».\n3. Toca el lugar y luego «Cómo llegar».\n4. «¿A dónde vamos?» muestra qué hay ahora.\n5. El botón azul de la casita te regresa al cuarto.\nÁbrelo una vez con internet y después el mapa funciona sin señal.',raiz()),
+  aceptarEv(){const n=new Set(est.imp.map(e=>e.id));ls.set('eventos',[...E.mios().filter(e=>!n.has(e.id)),...est.imp]);cerrarHoja();ir('agenda');marcarVivos();toast('Agregado a tu agenda')},
   familia:()=>verFamilia(),persona:d=>verPersona(d.id),irPersona(d){const g=fam?.gente.get(d.id);if(g)como({tipo:'punto',x:g.x,y:g.y,nombre:g.n})},
   crearFam(){ls.set('familia',{codigo:azar(16),id:azar(9),nombre:'',emoji:'',hasta:0});conectar();verFamilia()},
   emoji(d){const f=E.fam();ls.set('familia',{...f,nombre:$('#nomF').value.trim(),emoji:d.e});hjC.querySelectorAll('.emos button').forEach(b=>{const o=b.dataset.e===d.e;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)})},
@@ -517,7 +540,7 @@ const ACC={
   nuevoEv:()=>formEv(),editarEv(d){const e=E.mios().find(e=>e.id===d.id);e&&formEv(e)},borrarEv(d){ls.set('eventos',E.mios().filter(e=>e.id!==d.id));cerrarHoja();refrescar();toast('Actividad eliminada')},
   importar:pegarAgenda,impArch:()=>archivo(revisar),impTexto(){try{const t=$('#pega').value,a=t.search(/[[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));revisar(JSON.parse(t.slice(a,b+1)))}catch(e){toast(e instanceof SyntaxError?'El texto no es un JSON válido':e.message)}},
   impOk(){const n=new Set(est.imp.map(e=>e.id));ls.set('eventos',[...E.mios().filter(e=>!n.has(e.id)),...est.imp]);cerrarHoja();refrescar();toast('Agenda actualizada')},impRe(){ls.set('eventos',est.imp);cerrarHoja();refrescar();toast('Agenda reemplazada')},
-  exportar(){const m=E.mios(),i=new Set(m.map(e=>e.id));bajar('eventos.json',{...EV,actualizado:EV.actualizado,eventos:[...EV.eventos.filter(e=>!i.has(e.id)),...m]});toast('Se guardó eventos.json en tus descargas')},
+  exportar(){const m=E.mios().filter(e=>!e.privado),i=new Set(m.map(e=>e.id));bajar('eventos.json',{...EV,actualizado:EV.actualizado,eventos:[...EV.eventos.filter(e=>!i.has(e.id)),...m]});toast('Se guardó eventos.json en tus descargas')},
   async copiarPed(){try{await navigator.clipboard.writeText(PEDIDO());toast('Texto copiado: pégalo junto a la foto')}catch{hoja(`<h2>Texto para enviar con la foto</h2><textarea rows="9" readonly>${esc(PEDIDO())}</textarea>`,{clase:'alta'})}},
   aj(d){const a=E.aj();a[d.k]=d.v==='true'?true:d.v==='false'?false:d.v;ls.set('ajustes',a);tema();verVista()},
   async instalar(){await instalar?.prompt();instalar=null;verVista()},actualizar:()=>actualizar(true),

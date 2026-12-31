@@ -28,7 +28,8 @@ Para probarla en una computadora hace falta un servidor local, porque no abre co
 `eventos.json` tiene dos listas:
 
 - `servicios`: horarios generales publicados por Decameron (comidas, bares, discoteca).
-- `eventos`: el programa diario. Empieza vacío porque el hotel no publica uno con horas.
+- `eventos`: actividades de los programas impresos del hotel. Lo que empieza después de medianoche lleva la fecha del día siguiente.
+- `avisos` (opcional): un texto por fecha que se muestra en la agenda de ese día.
 
 ### Con una foto del programa
 
@@ -59,6 +60,8 @@ Eso actualiza un solo teléfono. Para que lo vean todos, usa **Exportar agenda**
 - `fecha` en `null` significa todos los días. Con `dias` se limita a algunos (0 = domingo … 6 = sábado).
 - `inicio` y `fin` van en formato de 24 horas, hora de El Salvador. `fin` puede ser `null`. Si termina antes de lo que empieza, la app entiende que pasa de medianoche.
 - `lugar` es el número del mapa. Si no se conoce, usa `null` y escribe el nombre en `lugarTexto`.
+- `lugares`: lista de números, si hay más de un lugar posible (con `lugar` en `null`).
+- `privado`: `true` evita que la actividad salga al exportar. Las actividades familiares van así y se envían con el botón de compartir, nunca en este archivo.
 - `categorias`: `show`, `ninos`, `familia`, `deporte`, `adultos`, `comida`.
 
 ## Mostrar dónde estoy

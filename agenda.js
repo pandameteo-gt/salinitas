@@ -35,8 +35,9 @@ export function validar(j,lugares){
     if(e.fecha&&!(/^\d{4}-\d\d-\d\d$/.test(e.fecha)&&!isNaN(Date.parse(e.fecha))))p.push('fecha no válida');
     if(p.length){mal.push({n:k+1,titulo:titulo||'(sin título)',p});return}
     const lugar=e.lugar!=null&&ids.has(String(e.lugar))?String(e.lugar):null;
+    const varios=Array.isArray(e.lugares)?[...new Set(e.lugares.map(String))].filter(i=>ids.has(i)).slice(0,4):[];
     const cat=(Array.isArray(e.categorias)?e.categorias:[]).map(c=>norm(c)).filter(c=>CATS[c]);
-    bien.push({id:String(e.id||'ev-'+norm(titulo).replace(/ /g,'-').slice(0,40)+'-'+(e.fecha||'diario')+'-'+e.inicio.replace(':','')).slice(0,90),titulo,fecha:e.fecha||null,dias:Array.isArray(e.dias)?e.dias.filter(d=>Number.isInteger(d)&&d>=0&&d<7):null,inicio:e.inicio,fin:e.fin||null,lugar,lugarTexto:lugar?'':String(e.lugarTexto||(e.lugar??'')).slice(0,80),categorias:cat,reserva:!!e.reserva,nota:String(e.nota||'').slice(0,300)});
+    bien.push({id:String(e.id||'ev-'+norm(titulo).replace(/ /g,'-').slice(0,40)+'-'+(e.fecha||'diario')+'-'+e.inicio.replace(':','')).slice(0,90),titulo,fecha:e.fecha||null,dias:Array.isArray(e.dias)?e.dias.filter(d=>Number.isInteger(d)&&d>=0&&d<7):null,inicio:e.inicio,fin:e.fin||null,lugar,...(varios.length>1&&!lugar?{lugares:varios}:{}),...(e.privado?{privado:true}:{}),lugarTexto:lugar?'':String(e.lugarTexto||(e.lugar??'')).slice(0,80),categorias:cat,reserva:!!e.reserva,nota:String(e.nota||'').slice(0,300)});
   });
   return{bien,mal};
 }

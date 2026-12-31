@@ -1,5 +1,5 @@
 // Guarda la guía completa en el teléfono para usarla sin internet.
-const V='salinitas-v3';
+const V='salinitas-v4';
 const TODO=['./','./index.html','./estilos.css','./app.js','./mapa.js','./rutas.js','./gps.js','./familia.js','./gps.json','./agenda.js','./buscar.js','./util.js','./iconos.js','./lugares.json','./senderos.json','./eventos.json','./mapa-dia.svg','./mapa-noche.svg','./figtree.woff2','./bricolage.woff2','./manifest.webmanifest','./icono.svg','./icono-192.png','./icono-512.png','./icono-maskable.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(TODO.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('salinitas-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

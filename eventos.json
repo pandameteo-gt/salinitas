@@ -2,7 +2,7 @@
 "version": 1,
 "actualizado": "2026-12-30",
 "zonaHoraria": "America/El_Salvador",
-"nota": "servicios = horarios generales publicados por Decameron. eventos = programa diario; está vacío porque el hotel no publica uno con horas.",
+"nota": "servicios = horarios generales publicados por Decameron. eventos = programas impresos del hotel.",
 "servicios": [
   {"id": "desayuno", "titulo": "Desayuno bufé", "inicio": "07:00", "fin": "10:30", "lugares": ["45", "34"], "categorias": ["comida", "familia"], "reserva": false, "nota": "", "fuente": "https://www.decameron.com/en/hotels/sonsonate/royal-decameron-salinitas/restaurants"},
   {"id": "almuerzo", "titulo": "Almuerzo bufé", "inicio": "12:00", "fin": "14:30", "lugares": ["45", "34"], "categorias": ["comida", "familia"], "reserva": false, "nota": "", "fuente": "https://www.decameron.com/en/hotels/sonsonate/royal-decameron-salinitas/restaurants"},
@@ -15,6 +15,20 @@
   {"id": "disco", "titulo": "Discoteca", "inicio": "23:00", "fin": "02:00", "lugares": ["23"], "categorias": ["adultos"], "reserva": false, "nota": "Confirma en recepción si abre esta noche.", "fuente": "https://booking.decameron.com/es/pe-destinos/el-salvador/acajutla/royal-decameron-salinitas"}
 ],
 "eventos": [
-
-]
+  {"id": "fin-2026-01", "titulo": "Recibimiento y entrega de cotillones", "fecha": "2026-12-31", "dias": null, "inicio": "20:00", "fin": "21:00", "lugar": "3", "lugarTexto": "", "categorias": ["familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-02", "titulo": "DJ con música ambiental", "fecha": "2026-12-31", "dias": null, "inicio": "20:00", "fin": "21:00", "lugar": "3", "lugarTexto": "", "categorias": ["show", "familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-03", "titulo": "Estación de cámara de video 360", "fecha": "2026-12-31", "dias": null, "inicio": "20:00", "fin": "21:00", "lugar": "3", "lugarTexto": "", "categorias": ["familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-04", "titulo": "Orquesta Sonora Hechicera, set 1", "fecha": "2026-12-31", "dias": null, "inicio": "21:00", "fin": "21:45", "lugar": "3", "lugarTexto": "", "categorias": ["show", "familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-05", "titulo": "Show Ballet Decameron", "fecha": "2026-12-31", "dias": null, "inicio": "21:45", "fin": "22:00", "lugar": "3", "lugarTexto": "", "categorias": ["show", "familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-06", "titulo": "Orquesta Sonora Hechicera, set 2", "fecha": "2026-12-31", "dias": null, "inicio": "22:00", "fin": "22:45", "lugar": "3", "lugarTexto": "", "categorias": ["show", "familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-07", "titulo": "DJ: fiesta bailable", "fecha": "2026-12-31", "dias": null, "inicio": "22:45", "fin": "23:30", "lugar": "3", "lugarTexto": "", "categorias": ["show", "familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-08", "titulo": "Orquesta Sonora Hechicera, set 3", "fecha": "2026-12-31", "dias": null, "inicio": "23:30", "fin": "00:00", "lugar": "3", "lugarTexto": "", "categorias": ["show", "familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-09", "titulo": "Conteo regresivo y brindis", "fecha": "2026-12-31", "dias": null, "inicio": "23:55", "fin": "00:00", "lugar": "3", "lugarTexto": "", "categorias": ["familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-10", "titulo": "Brindis y bienvenida al Año Nuevo", "fecha": "2027-01-01", "dias": null, "inicio": "00:00", "fin": "00:10", "lugar": "3", "lugarTexto": "", "categorias": ["familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-11", "titulo": "Show de robot LED y batucada", "fecha": "2027-01-01", "dias": null, "inicio": "00:10", "fin": "00:30", "lugar": "3", "lugarTexto": "", "categorias": ["show", "familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-12", "titulo": "Orquesta Sonora Hechicera, set 4", "fecha": "2027-01-01", "dias": null, "inicio": "00:30", "fin": "01:15", "lugar": "3", "lugarTexto": "", "categorias": ["show", "familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-13", "titulo": "Entrega de sopa tradicional", "fecha": "2027-01-01", "dias": null, "inicio": "01:00", "fin": "02:00", "lugar": "3", "lugarTexto": "", "categorias": ["comida"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."},
+  {"id": "fin-2026-14", "titulo": "DJ: música bailable", "fecha": "2027-01-01", "dias": null, "inicio": "01:15", "fin": "02:00", "lugar": "3", "lugarTexto": "", "categorias": ["show", "familia"], "reserva": false, "nota": "Fiesta de fin de año, en el área del restaurante Oliva."}
+],
+"avisos": {"2026-12-31": "La fiesta de fin de año es de 8:00 p.m. a 2:00 a.m. en el área del restaurante Oliva, según el programa impreso del hotel. Aún no tenemos las actividades de la mañana y la tarde. Los horarios de comida son los generales y hoy pueden cambiar: confirma en recepción."}
 }
