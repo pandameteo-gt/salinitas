@@ -13,7 +13,7 @@ export function buscar(ix,q){
     if(num){if(e.l.ref===num)o.push({l:e.l,p:99});continue}
     let s=0,ok=true;
     for(const t of T){const alt=SIN[t],f=w=>Math.max(uno(w,e.nom)*3,uno(w,e.cat)*2.7,uno(w,e.ali)*2.2,uno(w,e.des)*.9);const v=Math.max(f(t),alt?f(alt)*.98:0);if(v<.6){ok=false;break}s+=v}
-    if(ok)o.push({l:e.l,p:s/T.length+(e.todo.startsWith(n)?.6:0)+({20:.3,48:.35,45:.2,57:-.01}[e.l.id]||0)});
+    if(ok)o.push({l:e.l,p:s/T.length+(e.todo.startsWith(n)?.6:0)+({3:.5,20:.3,48:.35,45:.2,57:-.01}[e.l.id]||0)});
   }
   o.sort((a,b)=>b.p-a.p||a.l.nombre.localeCompare(b.l.nombre));
   const top=o[0]?.p||0;return o.filter(r=>r.p>=top*.3).slice(0,24).map(r=>r.l);
